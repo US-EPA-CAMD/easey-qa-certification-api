@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { CheckCatalogService } from '@us-epa-camd/easey-common/check-catalog';
 import { LoggerModule } from '@us-epa-camd/easey-common/logger';
 import { RataSummaryImportDTO } from '../dto/rata-summary.dto';
 
@@ -43,6 +44,7 @@ const mockTestSumRepository = () => ({
 
 const mockMonitorSystemRepository = () => ({
   findOne: jest.fn().mockResolvedValue(monitorSystemRecord),
+  findOneBy: jest.fn().mockResolvedValue(monitorSystemRecord),
 });
 
 const mockTestSummaryRelationshipRepository = () => ({
@@ -69,6 +71,8 @@ describe('Rata Summary Check Service Test', () => {
   let service: RataSummaryChecksService;
   let repository: RataSummaryWorkspaceRepository;
   let testSumRepository: TestSummaryWorkspaceRepository;
+  let monitorSystemRepository: MonitorSystemWorkspaceRepository;
+  let referenceMethodCodeRepository: ReferenceMethodCodeRepository;
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
@@ -83,6 +87,7 @@ describe('Rata Summary Check Service Test', () => {
           provide: RataSummaryWorkspaceRepository,
           useFactory: () => ({
             findOne: jest.fn(),
+            findBy: jest.fn().mockResolvedValue([]),
           }),
         },
         {
@@ -111,8 +116,76 @@ describe('Rata Summary Check Service Test', () => {
     service = module.get(RataSummaryChecksService);
     repository = module.get(RataSummaryWorkspaceRepository);
     testSumRepository = module.get(TestSummaryWorkspaceRepository);
+    monitorSystemRepository = module.get(MonitorSystemWorkspaceRepository);
+    referenceMethodCodeRepository = module.get(ReferenceMethodCodeRepository);
 
     jest.spyOn(service, 'getMessage').mockReturnValue(MOCK_ERROR_MSG);
+  });
+
+  describe.each([
+    { mode: 'import', isImport: true, isUpdate: false },
+    { mode: 'screen create', isImport: false, isUpdate: false },
+    { mode: 'screen update', isImport: false, isUpdate: true },
+  ])('$mode mean values', ({ isImport, isUpdate }) => {
+    it.each([
+      { systemTypeCode: 'SO2', value: 0 },
+      { systemTypeCode: 'SO2', value: -0.00001 },
+      { systemTypeCode: 'HG', value: 0 },
+    ])(
+      'accepts $systemTypeCode mean values of $value',
+      async ({ systemTypeCode, value }) => {
+        const payload = Object.assign(new RataSummaryImportDTO(), {
+          operatingLevelCode: 'N',
+          referenceMethodCode: systemTypeCode === 'HG' ? '30B' : '6',
+          meanCEMValue: value,
+          meanRATAReferenceValue: value,
+          co2OrO2ReferenceMethodCode: null,
+          stackDiameter: null,
+          stackArea: null,
+          numberOfTraversePoints: null,
+          calculatedWAF: null,
+          defaultWAF: null,
+        });
+        const system = Object.assign(new MonitorSystem(), { systemTypeCode });
+        const testSummary = Object.assign(new TestSummary(), {
+          testTypeCode: TestTypeCodes.RATA,
+          system,
+        });
+        const importTestSummary = Object.assign(new TestSummaryImportDTO(), {
+          testTypeCode: TestTypeCodes.RATA,
+          monitoringSystemId: '001',
+          unitId: '01',
+        });
+
+        jest
+          .spyOn(CheckCatalogService, 'formatResultMessage')
+          .mockReturnValue(MOCK_ERROR_MSG);
+        jest
+          .spyOn(testSumRepository, 'getTestSummaryById')
+          .mockResolvedValue(testSummary);
+        jest
+          .spyOn(monitorSystemRepository, 'findOneBy')
+          .mockResolvedValue(system);
+        jest.spyOn(referenceMethodCodeRepository, 'find').mockResolvedValue([
+          Object.assign(new ReferenceMethodCode(), {
+            parameterCode: systemTypeCode,
+          }),
+        ]);
+
+        await expect(
+          service.runChecks(
+            locationId,
+            payload,
+            isImport,
+            isUpdate,
+            'rata-id',
+            testSumId,
+            [payload],
+            importTestSummary,
+          ),
+        ).resolves.toEqual([]);
+      },
+    );
   });
 
   describe('IMPORT-30 (Result A)', () => {
