@@ -32,7 +32,7 @@
     "multer": "^2.5.0"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.4",
@@ -68,10 +68,10 @@
     "@types/node": "24",
     "@types/supertest": "^7.2.1",
     "@types/uuid": "^11.0.0",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
-    "@typescript-eslint/parser": "8.74.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
@@ -85,7 +85,7 @@
     "ts-node": "^8.6.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.75.0"
   },
   "jest": {
     "moduleFileExtensions": [
