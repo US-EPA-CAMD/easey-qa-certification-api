@@ -7,7 +7,6 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsPositive,
   ValidateNested,
   ValidationArguments,
 } from 'class-validator';
@@ -115,14 +114,6 @@ export class RataSummaryBaseDTO {
   @IsNotEmpty({
     message: (args: ValidationArguments) => {
       return CheckCatalogService.formatResultMessage('RATA-18-A', {
-        fieldname: args.property,
-        key: KEY,
-      });
-    },
-  })
-  @IsPositive({
-    message: (args: ValidationArguments) => {
-      return CheckCatalogService.formatResultMessage('RATA-18-B', {
         fieldname: args.property,
         key: KEY,
       });

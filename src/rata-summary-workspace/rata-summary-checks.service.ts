@@ -10,7 +10,6 @@ import {
 import { TestSummaryImportDTO } from '../dto/test-summary.dto';
 import { MonitorPlan } from '../entities/workspace/monitor-plan.entity';
 import { RataSummary } from '../entities/workspace/rata-summary.entity';
-import { TestSummary } from '../entities/workspace/test-summary.entity';
 import { TestTypeCodes } from '../enums/test-type-code.enum';
 import { LocationWorkspaceRepository } from '../monitor-location-workspace/monitor-location.repository';
 import { MonitorSystemWorkspaceRepository } from '../monitor-system-workspace/monitor-system-workspace.repository';
@@ -91,12 +90,6 @@ export class RataSummaryChecksService {
     }
 
     if (testSumRecord?.testTypeCode === TestTypeCodes.RATA) {
-      // RATA-17 Mean CEM Value Valid
-      error = this.rata17Check(testSumRecord, rataSummary.meanCEMValue);
-      if (error) {
-        errorList.push(error);
-      }
-
       error = await this.rata16Check(
         testSumRecord,
         locationId,
@@ -194,27 +187,6 @@ export class RataSummaryChecksService {
       error = this.getMessage('RATA-16-D', {
         key: KEY,
         systemType: summary['system'].systemTypeCode,
-      });
-    }
-
-    return error;
-  }
-
-  private rata17Check(
-    testSumRecord: TestSummary,
-    meanCEMValue: number,
-  ): string {
-    let error: string = null;
-
-    if (testSumRecord.system?.systemTypeCode === 'HG' && meanCEMValue === 0) {
-      error = CheckCatalogService.formatResultMessage('RATA-17-C', {
-        key: KEY,
-        fieldname: 'meanCEMValue',
-      });
-    } else if (meanCEMValue <= 0) {
-      error = CheckCatalogService.formatResultMessage('RATA-17-B', {
-        key: KEY,
-        fieldname: 'meanCEMValue',
       });
     }
 
