@@ -71,10 +71,10 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-s3@^3.1190.0":
-  version "3.1190.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-s3/-/client-s3-3.1190.0.tgz#3721d5e4830014c6e84939a951c0255e7fd6a96f"
-  integrity sha512-CwgTzWC+HDZ02EoHZlad2caiRhXHbcrjrOKq9EeXYAXMqPrmUepiX5d7S+2LxEbYOeb2GPPK/Xo31GzPl7T6aQ==
+"@aws-sdk/client-s3@^3.1191.0":
+  version "3.1191.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-s3/-/client-s3-3.1191.0.tgz#380faccd8f812bd4b0908646a2ec0c9bebfe0580"
+  integrity sha512-P8vbRsMynHwmgSWOb2KyeMafPQojhhmHoZw03LfOJCOT5yz/Zt2Zh3oei7aOsSAiS4mfoF2uP+2Uz1Y4oVYOLA==
   dependencies:
     "@aws-sdk/checksums" "^3.1002.10"
     "@aws-sdk/core" "^3.982.0"
